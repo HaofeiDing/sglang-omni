@@ -299,8 +299,13 @@ struct StreamingAndScenarioTests {
         return false
     }
 
+    /// Polls `condition` until it holds or `timeout` passes. The timeout only
+    /// bounds the failure path: a passing test returns as soon as the
+    /// condition holds. Under the suite's parallel scheduling on a loaded Mac
+    /// CI runner, the batch fallback, composition and history write can take
+    /// longer than 3 s on the main actor (#5306), so allow 10 s.
     @MainActor
-    private static func waitUntil(timeout: Duration = .seconds(3), _ condition: @MainActor () -> Bool) async -> Bool {
+    private static func waitUntil(timeout: Duration = .seconds(10), _ condition: @MainActor () -> Bool) async -> Bool {
         let deadline = ContinuousClock.now + timeout
         while ContinuousClock.now < deadline {
             if condition() { return true }
